@@ -1,0 +1,27 @@
+
+import 'package:flutter/material.dart';
+import 'package:worship_app_v2/screens/bulletin/bulletin_detail_screen.dart';
+import 'package:worship_app_v2/screens/bulletin/bulletin_list_screen.dart';
+import 'package:worship_app_v2/screens/chordpro/chordpro_viewer_screen.dart';
+
+import 'package:worship_app_v2/screens/settings_screen.dart';
+import 'package:worship_app_v2/screens/songbook_screen.dart';
+import 'package:worship_app_v2/widgets/auth_wrapper.dart';
+import 'package:worship_app_v2/widgets/app_debug_info.dart';
+import 'package:worship_app_v2/screens/home_screen.dart';
+class AppRouter {
+  static final routes = <String, WidgetBuilder>{
+    '/': (context) => const AuthWrapper(),
+    '/home': (context) => const HomeScreen(),
+    '/settings': (context) => const SettingsScreen(),    
+    '/bulletin-list': (context) => const BulletinListScreen(),
+    '/bulletin-detail': (context) => const BulletinDetailScreen(),
+    '/songbook': (context) => const SongbookScreen(),
+    '/songbook-filtered': (context) => SongbookScreen(),
+    '/debug': (context) => const AppDebugInfo(),
+    '/chordpro-viewer': (context) => const ChordProViewerScreen(),
+
+
+  };
+}
+
