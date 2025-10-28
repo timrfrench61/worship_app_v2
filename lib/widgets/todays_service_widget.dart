@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../bloc/bulletin/bulletin_bloc.dart';
-import '../bloc/bulletin/bulletin_state.dart';
+import 'package:worship_app_v2/repositories/bulletin_repository.dart';
 import '../models/bulletin_entry.dart';
 
 class TodaysServiceWidget extends StatelessWidget {

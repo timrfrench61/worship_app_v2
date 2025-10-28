@@ -8,9 +8,9 @@ import 'package:worship_app_v2/widgets/bulletin/prayer_of_confession_widget.dart
 import 'package:worship_app_v2/widgets/bulletin/selectors/hymn_selector_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin/praise_music_widget.dart';
 
-class OverviewTabWidget extends StatelessWidget {
+class OpeningTabWidget extends StatelessWidget {
   final BulletinEntry bulletin;
-  const OverviewTabWidget({super.key, required this.bulletin});
+  const OpeningTabWidget({super.key, required this.bulletin});
 
   @override
   Widget build(BuildContext context) {

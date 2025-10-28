@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../bloc/bulletin/bulletin_bloc.dart';
-import '../bloc/bulletin/bulletin_state.dart';
+import 'package:worship_app_v2/repositories/bulletin_repository.dart';
 import 'todays_service_widget.dart';
 
 class WelcomeSection extends StatelessWidget {

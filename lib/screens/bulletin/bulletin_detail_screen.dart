@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:worship_app_v2/models/bulletin_entry.dart';
-import 'package:worship_app_v2/repositories/praise_song_repository.dart';
 import 'package:worship_app_v2/widgets/bulletin/bulletin_header_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin/info_tab_widget.dart';
-import 'package:worship_app_v2/widgets/bulletin/hearing_tab_widget.dart';
-import 'package:worship_app_v2/widgets/bulletin/responding_tab_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin/tabs/hearing_tab_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin/tabs/responding_tab_widget.dart';
 
-import 'package:worship_app_v2/widgets/bulletin/overview_tab_widget.dart';
-import 'package:worship_app_v2/widgets/bulletin/responding_tab_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin/tabs/opening_tab_widget.dart';
 
 /// Named route screen for showing bulletin details.
 /// Expects the bulletin object to be passed via `RouteSettings.arguments`.
@@ -29,16 +27,6 @@ class BulletinDetailScreen extends StatelessWidget {
 
     final bulletin = args as BulletinEntry;
 
-    // ignore: unused_local_variable
-    final praiseSongs = [
-      bulletin.praiseSong1,
-      bulletin.praiseSong2,
-      bulletin.praiseSong3,
-    ].whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-
-    // Optionally preload songs here if a bloc is available
-    // context.read<SongPreloadBloc>().add(PreloadSongs(titles: praiseSongs));
-
     // Merge of BulletinTabbedSubScreen into this screen so the route is self-contained
     return DefaultTabController(
       length: 4,
@@ -49,7 +37,11 @@ class BulletinDetailScreen extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.edit),
               onPressed: () {
-                // Edit action placeholder - wire to editor route if you add one
+                Navigator.pushNamed(
+                  context,
+                  '/bulletin-detail-edit',
+                  arguments: bulletin,
+                );
               },
               tooltip: 'Edit Bulletin',
             ),
@@ -85,7 +77,7 @@ class BulletinDetailScreen extends StatelessWidget {
                   height: MediaQuery.of(context).size.height - 20,
                   child: TabBarView(
                     children: [
-                          OverviewTabWidget(bulletin: bulletin),
+                          OpeningTabWidget(bulletin: bulletin),
                           HearingTabWidget(bulletin: bulletin),
                           RespondingTabWidget(bulletin: bulletin, showCommunion: bulletin.communionService),
                           InfoTabWidget(bulletin: bulletin),

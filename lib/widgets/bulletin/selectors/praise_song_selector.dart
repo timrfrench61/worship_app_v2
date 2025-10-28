@@ -3,7 +3,8 @@ import 'package:worship_app_v2/repositories/praise_song_repository.dart';
 import 'package:worship_app_v2/utilities/formatting.dart';
 import '/models/praise_song.dart';
 
-class PraiseSongSelectorWidget extends StatefulWidget {
+
+class PraiseSongSelector extends StatefulWidget {
   final String label;
   final PraiseSong? selectedPraiseSong;
   final ValueChanged<PraiseSong?> onPraiseSongSelected;
@@ -11,7 +12,7 @@ class PraiseSongSelectorWidget extends StatefulWidget {
   final bool required;
   final bool readOnly;
 
-  const PraiseSongSelectorWidget({
+  const PraiseSongSelector({
     super.key,
     required this.label,
     required this.onPraiseSongSelected,
@@ -22,19 +23,35 @@ class PraiseSongSelectorWidget extends StatefulWidget {
   });
 
   @override
-  State<PraiseSongSelectorWidget> createState() => _PraiseSongSelectorWidgetState();
+  State<PraiseSongSelector> createState() => _PraiseSongSelectorState();
 }
 
-class _PraiseSongSelectorWidgetState extends State<PraiseSongSelectorWidget> {
+class _PraiseSongSelectorState extends State<PraiseSongSelector> {
   final TextEditingController _searchController = TextEditingController();
   List<PraiseSong> _filteredPraiseSongs = PraiseSongRepository().getAllSongs();
   bool _isExpanded = false;
 
+
   @override
   void initState() {
     super.initState();
+    _setSearchControllerText();
+  }
+
+  @override
+  void didUpdateWidget(covariant PraiseSongSelector oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Update the text if the selectedPraiseSong changes
+    if (widget.selectedPraiseSong?.id != oldWidget.selectedPraiseSong?.id) {
+      _setSearchControllerText();
+    }
+  }
+
+  void _setSearchControllerText() {
     if (widget.selectedPraiseSong != null) {
       _searchController.text = widget.selectedPraiseSong!.title + ' (' + widget.selectedPraiseSong!.pageNumber.toString() + ')';
+    } else {
+      _searchController.text = '';
     }
   }
 
@@ -47,67 +64,78 @@ class _PraiseSongSelectorWidgetState extends State<PraiseSongSelectorWidget> {
   @override
   Widget build(BuildContext context) {
     final bool isEmptyReadOnly = widget.readOnly && widget.selectedPraiseSong == null;
+    if (widget.readOnly) {
+      // Read-only display with info button
+      return Row(
+        children: [
+          Expanded(
+            child: widget.selectedPraiseSong != null
+                ? FM.BuildHeading2(
+                    widget.selectedPraiseSong!.title + ' (' + widget.selectedPraiseSong!.pageNumber.toString() + ')'
+                  )
+                : FM.BuildHeading2('No song selected'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'View Praise Song Details',
+            onPressed: widget.selectedPraiseSong != null
+                ? () {
+                    Navigator.pushNamed(
+                      context,
+                      '/songbook-filtered',
+                      arguments: {'songIds': [widget.selectedPraiseSong!.id]},
+                    );
+                  }
+                : null,
+          ),
+        ],
+      );
+    }
+    // Otherwise, always show the selector UI
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!isEmptyReadOnly)
-          widget.readOnly && widget.selectedPraiseSong != null
-              ? FM.BuildHeading2(
-                  widget.selectedPraiseSong!.title + ' (' + widget.selectedPraiseSong!.pageNumber.toString() + ')'
-                )
-              : TextFormField(
-                  controller: _searchController,
-                  readOnly: widget.readOnly || !_isExpanded,
-                  decoration: widget.readOnly
-                      ? const InputDecoration(
-                          border: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                        )
-                      : InputDecoration(
-                          labelText: widget.label + (widget.required ? ' *' : ''),
-                          hintText: _isExpanded ? (widget.hintText ?? 'Search Praise Songs...') : 'Tap to select a PraiseSong',
-                          border: const OutlineInputBorder(),
-                          suffixIcon: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (widget.selectedPraiseSong != null)
-                                const Icon(Icons.check_circle, color: Colors.green),
-                              IconButton(
-                                icon: Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
-                                onPressed: widget.readOnly
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _isExpanded = !_isExpanded;
-                                          if (_isExpanded) {
-                                            _searchController.clear();
-                                            _filteredPraiseSongs = PraiseSongRepository().getAllSongs();
-                                          } else {
-                                            _searchController.text = widget.selectedPraiseSong?.toString() ?? '';
-                                          }
-                                        });
-                                      },
-                              ),
-                            ],
-                          ),
-                        ),
-                  onChanged: widget.readOnly ? null : (_isExpanded ? _onSearchChanged : null),
-                  validator: widget.readOnly
-                      ? null
-                      : (widget.required
-                          ? (value) {
-                              if (widget.selectedPraiseSong == null) {
-                                return 'Please select a ${widget.label.toLowerCase()}';
-                              }
-                              return null;
-                            }
-                          : null),
-                  style: widget.readOnly
-                      ? Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).disabledColor)
-                      : null,
-                ),
-        if (_isExpanded && !widget.readOnly) ...[
+          TextFormField(
+            controller: _searchController,
+            readOnly: !_isExpanded,
+            decoration: InputDecoration(
+              labelText: widget.label + (widget.required ? ' *' : ''),
+              hintText: _isExpanded ? (widget.hintText ?? 'Search Praise Songs...') : 'Tap to select a PraiseSong',
+              border: const OutlineInputBorder(),
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.selectedPraiseSong != null)
+                    const Icon(Icons.check_circle, color: Colors.green),
+                  IconButton(
+                    icon: Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
+                    onPressed: () {
+                      setState(() {
+                        _isExpanded = !_isExpanded;
+                        if (_isExpanded) {
+                          _searchController.clear();
+                          _filteredPraiseSongs = PraiseSongRepository().getAllSongs();
+                        } else {
+                          _setSearchControllerText();
+                        }
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+            onChanged: _isExpanded ? _onSearchChanged : null,
+            validator: widget.required
+                ? (value) {
+                    if (widget.selectedPraiseSong == null) {
+                      return 'Please select a ${widget.label.toLowerCase()}';
+                    }
+                    return null;
+                  }
+                : null,
+          ),
+        if (_isExpanded) ...[
           const SizedBox(height: 8),
           Container(
             constraints: const BoxConstraints(maxHeight: 300),

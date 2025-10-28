@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:worship_app_v2/utilities/formatting.dart';
 import 'package:worship_app_v2/widgets/bulletin/selectors/hymn_selector_widget.dart';
-import '../../models/hymn.dart';
+import '../../../models/hymn.dart';
 
 /// A stateless widget for displaying and selecting the doxology hymn.
 class DoxologyWidget extends StatelessWidget {

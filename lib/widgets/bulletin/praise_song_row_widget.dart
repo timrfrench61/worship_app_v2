@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:worship_app_v2/services/application.dart';
-import 'package:worship_app_v2/widgets/bulletin/selectors/praise_song_selector_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin/selectors/praise_song_selector.dart';
 
 class PraiseSongRowWidget extends StatelessWidget {
   final String title;
@@ -14,7 +14,7 @@ class PraiseSongRowWidget extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: PraiseSongSelectorWidget(
+          child: PraiseSongSelector(
             label: label,
             selectedPraiseSong: selectedSong,
             onPraiseSongSelected: (_) {},

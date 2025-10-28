@@ -120,19 +120,31 @@ class AuthService {
     }
   }
 
-  // Update last login time
-  Future<void> updateLastLogin() async {
-    final user = currentUser;
-    if (user != null) {
-      try {
-        await _firestore.collection('users').doc(user.uid).update({
+Future<void> updateLastLogin() async {
+  final user = currentUser;
+  if (user != null) {
+    final userDoc = _firestore.collection('users').doc(user.uid);
+    try {
+      final docSnapshot = await userDoc.get();
+      if (docSnapshot.exists) {
+        await userDoc.update({
           'lastLoginAt': FieldValue.serverTimestamp(),
         });
-      } catch (e) {
-        print('Error updating last login: $e');
+      } else {
+        // Create the document if it doesn't exist
+        await userDoc.set({
+          'email': user.email,
+          'displayName': user.displayName ?? '',
+          'role': 'user',
+          'createdAt': FieldValue.serverTimestamp(),
+          'lastLoginAt': FieldValue.serverTimestamp(),
+        });
       }
+    } catch (e) {
+      print('Error updating last login: $e');
     }
   }
+}
 
   // Check if user has permission to perform action
   Future<bool> hasPermission(String action) async {

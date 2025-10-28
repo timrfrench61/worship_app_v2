@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:worship_app_v2/models/bulletin_entry.dart';
 import 'package:worship_app_v2/utilities/formatting.dart';
-import 'package:worship_app_v2/widgets/bulletin/doxology_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin/tabs/doxology_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin/response_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin/sacrament_widget.dart';
 

@@ -1,5 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:worship_app_v2/bloc/bulletin_form_bloc.dart';
+import 'package:worship_app_v2/screens/bulletin/bulletin_detail_edit_screen.dart';
 import 'package:worship_app_v2/screens/bulletin/bulletin_detail_screen.dart';
 import 'package:worship_app_v2/screens/bulletin/bulletin_list_screen.dart';
 import 'package:worship_app_v2/screens/chordpro/chordpro_viewer_screen.dart';
@@ -16,6 +19,10 @@ class AppRouter {
     '/settings': (context) => const SettingsScreen(),    
     '/bulletin-list': (context) => const BulletinListScreen(),
     '/bulletin-detail': (context) => const BulletinDetailScreen(),
+      '/bulletin-detail-edit': (context) => BlocProvider(
+          create: (_) => BulletinFormBloc(), // Should use singleton AppState
+          child: BulletinDetailEditScreen(),
+        ),
     '/songbook': (context) => const SongbookScreen(),
     '/songbook-filtered': (context) => SongbookScreen(),
     '/debug': (context) => const AppDebugInfo(),

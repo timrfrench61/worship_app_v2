@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:worship_app_v2/services/application.dart';
 import 'dart:developer';
 import '/models/bulletin_entry.dart';
 
@@ -51,14 +51,9 @@ class BulletinListBloc extends Bloc<BulletinListEvent, BulletinListState> {
     Emitter<BulletinListState> emit,
   ) async {
     emit(BulletinListLoading());
-
     try {
-      // Fetch bulletin entries from Firestore
-      final snapshot = await FirebaseFirestore.instance.collection('bulletin_entries').get();
-      final bulletins = snapshot.docs.map((doc) {
-        return BulletinEntry.fromMap(doc.data());
-      }).toList();
-
+  // Fetch bulletin entries from the singleton AppState
+  final bulletins = Application.appState.bulletinEntries;
       emit(BulletinListLoaded(bulletins));
     } catch (error) {
       emit(BulletinListError(error.toString()));

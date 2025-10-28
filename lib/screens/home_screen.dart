@@ -4,8 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:worship_app_v2/widgets/app_scaffold.dart';
 import 'package:worship_app_v2/models/bulletin_entry.dart';
 import 'package:worship_app_v2/widgets/welcome_section.dart';
-import '../bloc/bulletin/bulletin_bloc.dart';
-import '../bloc/bulletin/bulletin_event.dart';
+
 
 
 class HomeScreen extends StatelessWidget {

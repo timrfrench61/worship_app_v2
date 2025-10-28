@@ -54,7 +54,7 @@ class BulletinListScreen extends StatelessWidget {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => Navigator.pushNamed(
             context,
-            '/bulletin-detail',
+            '/bulletin-detail-edit',
             arguments: BulletinEntry.empty(),
           ),
           icon: const Icon(Icons.add),

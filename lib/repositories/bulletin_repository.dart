@@ -1,8 +1,49 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:worship_app_v2/models/bulletin_entry.dart';
-import 'bulletin_event.dart';
-import 'bulletin_state.dart';
+import 'package:worship_app_v2/services/app_settings.dart';
+import 'package:worship_app_v2/services/application.dart';
+import 'package:worship_app_v2/services/auth_service.dart';
+
+class BulletinRepository {
+  final FirebaseFirestore firestore;
+  final AuthService authService;
+  final AppSettings appSettings;
+
+  BulletinRepository({FirebaseFirestore? firestore, AuthService? authService, AppSettings? appSettings})
+      : firestore = firestore ?? Application.instance.firestore!,
+        authService = authService ?? Application.instance.authService,
+        appSettings = appSettings ?? Application.instance.appSettings;
+
+  Future<void> saveBulletin(BulletinEntry bulletin) async {
+    // Ensure user is authenticated
+    final user = authService.currentUser;
+    if (user == null) {
+      throw Exception('User not authenticated');
+    }
+    final id = bulletin.id.isEmpty
+        ? DateTime.now().millisecondsSinceEpoch.toString()
+        : bulletin.id;
+    await firestore.collection('bulletin_entries').doc(id).set(bulletin.toMap());
+
+    log('Bulletin saved to Firestore: $bulletin');
+  }
+}
+
+
+abstract class BulletinEvent extends Equatable {
+  const BulletinEvent();
+
+  @override
+  List<Object> get props => [];
+}
+
+class LoadTodaysBulletin extends BulletinEvent {}
+
+class LoadNotifications extends BulletinEvent {}
 
 class BulletinBloc extends Bloc<BulletinEvent, BulletinState> {
   final FirebaseFirestore _firestore;
@@ -88,4 +129,38 @@ class BulletinBloc extends Bloc<BulletinEvent, BulletinState> {
       // Don't emit error for notification loading failures
     }
   }
+}
+
+
+abstract class BulletinState extends Equatable {
+  const BulletinState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class BulletinInitial extends BulletinState {}
+
+class BulletinLoading extends BulletinState {}
+
+class BulletinLoaded extends BulletinState {
+  final BulletinEntry? todaysBulletin;
+  final String currentNotification;
+
+  const BulletinLoaded({
+    this.todaysBulletin,
+    this.currentNotification = '',
+  });
+
+  @override
+  List<Object?> get props => [todaysBulletin, currentNotification];
+}
+
+class BulletinError extends BulletinState {
+  final String message;
+
+  const BulletinError(this.message);
+
+  @override
+  List<Object> get props => [message];
 }
