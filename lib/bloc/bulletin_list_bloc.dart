@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:worship_app_v2/services/application.dart';
@@ -42,8 +43,16 @@ class BulletinListError extends BulletinListState {
 
 // Define BLoC
 class BulletinListBloc extends Bloc<BulletinListEvent, BulletinListState> {
+  late final VoidCallback _listener;
+
   BulletinListBloc() : super(BulletinListInitial()) {
     on<LoadBulletins>(_onLoadBulletins);
+
+    // Listen to AppState changes and emit new state when bulletinEntries changes
+    _listener = () {
+      add(LoadBulletins());
+    };
+    Application.appState.addListener(_listener);
   }
 
   Future<void> _onLoadBulletins(
@@ -52,11 +61,16 @@ class BulletinListBloc extends Bloc<BulletinListEvent, BulletinListState> {
   ) async {
     emit(BulletinListLoading());
     try {
-  // Fetch bulletin entries from the singleton AppState
-  final bulletins = Application.appState.bulletinEntries;
+      final bulletins = Application.appState.bulletinEntries;
       emit(BulletinListLoaded(bulletins));
     } catch (error) {
       emit(BulletinListError(error.toString()));
     }
+  }
+
+  @override
+  Future<void> close() {
+    Application.appState.removeListener(_listener);
+    return super.close();
   }
 }

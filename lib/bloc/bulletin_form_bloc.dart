@@ -352,7 +352,7 @@ class BulletinFormBloc extends Bloc<BulletinFormEvent, BulletinFormState> {
   }
 
   void _onTogglePublishStatus(
-      TogglePublishStatus event, Emitter<BulletinFormState> emit) {
+      TogglePublishStatus event, Emitter<BulletinFormState> emit) async {
     final currentBulletin = state is BulletinFormLoaded
         ? (state as BulletinFormLoaded).bulletin
         : BulletinEntryExtensions.empty();
@@ -360,6 +360,11 @@ class BulletinFormBloc extends Bloc<BulletinFormEvent, BulletinFormState> {
       published: !currentBulletin.published,
     );
     emit(BulletinFormLoaded(updatedBulletin));
+    // Persist the change
+    await Application.appState.updateBulletinPublishedStatus(
+      updatedBulletin.id,
+      updatedBulletin.published,
+    );
   }
 
   void _onToggleArchiveStatus(

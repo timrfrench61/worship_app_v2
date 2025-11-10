@@ -5,14 +5,14 @@ class CallToWorshipWidget extends StatefulWidget {
   final String initialValue;
   final ValueChanged<String> onChanged;
   final bool required;
-  final bool editable;
+  final bool isReadOnly;
 
   const CallToWorshipWidget(String callToWorship, {
     super.key,
     required this.initialValue,
     required this.onChanged,
     this.required = false,
-    this.editable = true,
+    this.isReadOnly = false,
   });
 
   @override
@@ -63,23 +63,7 @@ class _CallToWorshipWidgetState extends State<CallToWorshipWidget> {
             ),
             const SizedBox(width: 16),
             // Only show the format switch/label when editable is true.
-            if (widget.editable) ...[
-              Switch(
-                value: _useTableFormat,
-                onChanged: (bool value) {
-                  setState(() {
-                    _useTableFormat = value;
-                    if (value) {
-                      _convertTextToTable();
-                    } else {
-                      _convertTableToText();
-                    }
-                  });
-                },
-              ),
-              const SizedBox(width: 8),
-              Text(_useTableFormat ? 'Table Format' : 'Text Format'),
-            ],
+
           ],
         ),
         const SizedBox(height: 8),
@@ -123,69 +107,24 @@ class _CallToWorshipWidgetState extends State<CallToWorshipWidget> {
               return DataRow(
                 cells: [
                   DataCell(
-                    SizedBox(
-                      width: 120,
-                      child: _buildEditableCell(
-                              row[0],
-                              widget.editable
-                                  ? (value) {
-                                      _tableData[index][0] = value;
-                                      _notifyChanges();
-                                    }
-                                  : null,
-                        hintText: 'Pastor:',
-                        maxLines: 1,
-                      ),
-                    ),
+                  SizedBox(
+                    width: 120,
+                    child:  _buildReadonlyCell(row[0], padding: const EdgeInsets.all(8.0))
+                      
+                  ),
                   ),
                   DataCell(
-                    SizedBox(
-                      width: 300,
-                      child: _buildEditableCell(
-                              row[1],
-                              widget.editable
-                                  ? (value) {
-                                      _tableData[index][1] = value;
-                                      _notifyChanges();
-                                    }
-                                  : null,
-                        hintText: 'Enter worship text...',
-                        maxLines: 2,
-                      ),
-                    ),
+                  SizedBox(
+                    width: 300,
+                    child:  _buildReadonlyCell(row[1], padding: const EdgeInsets.all(8.0))
+                      ,
+                  ),
                   ),
                 ],
               );
             }).toList(),
           ),
         ),
-        // Only show Add/Remove buttons and tips when editable
-        if (widget.editable) ...[
-          Row(
-            children: [
-              ElevatedButton.icon(
-                onPressed: _addTableRow,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Row'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (_tableData.length > 1)
-                ElevatedButton.icon(
-                  onPressed: _removeTableRow,
-                  icon: const Icon(Icons.remove),
-                  label: const Text('Remove Row'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -217,7 +156,7 @@ class _CallToWorshipWidgetState extends State<CallToWorshipWidget> {
             }
             return null;
           } : null,
-          onChanged: widget.editable
+          onChanged: !widget.isReadOnly
               ? (value) {
                   // If user is pasting or typing in text mode, auto-detect if it looks like a table
                   if (!_useTableFormat && _looksLikeTable(value)) {
@@ -259,6 +198,16 @@ class _CallToWorshipWidgetState extends State<CallToWorshipWidget> {
               padding: const EdgeInsets.all(8.0),
               child: Text(value, style: const TextStyle(fontSize: 14)),
             ),
+    );
+  }
+
+  Widget _buildReadonlyCell(String value, {TextStyle? style, EdgeInsetsGeometry? padding}) {
+    return Padding(
+      padding: padding ?? const EdgeInsets.all(8.0),
+      child: Text(
+        value,
+        style: style ?? const TextStyle(fontSize: 14, color: Colors.black87),
+      ),
     );
   }
 

@@ -4,7 +4,7 @@ import 'package:worship_app_v2/widgets/bulletin/tabs/doxology_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin/response_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin/sacrament_widget.dart';
 
-class RespondingToGodsCallEditWidget extends StatefulWidget {
+class RespondingEditWidget extends StatefulWidget {
   final TextEditingController prayerOfThePeopleController;
   final TextEditingController theLordsPrayerController;
   final TextEditingController doxologyController;
@@ -12,7 +12,7 @@ class RespondingToGodsCallEditWidget extends StatefulWidget {
   final TextEditingController benedictionController;
   final TextEditingController responseController;
 
-  const RespondingToGodsCallEditWidget({
+  const RespondingEditWidget({
     super.key,
     required this.prayerOfThePeopleController,
     required this.theLordsPrayerController,
@@ -26,10 +26,10 @@ class RespondingToGodsCallEditWidget extends StatefulWidget {
   final bool showCommunion;
 
   @override
-  State<RespondingToGodsCallEditWidget> createState() => _RespondingToGodsCallTabWidgetState();
+  State<RespondingEditWidget> createState() => _RespondingToGodsCallTabWidgetState();
 }
 
-class _RespondingToGodsCallTabWidgetState extends State<RespondingToGodsCallEditWidget> 
+class _RespondingToGodsCallTabWidgetState extends State<RespondingEditWidget> 
     with AutomaticKeepAliveClientMixin {
 
   @override

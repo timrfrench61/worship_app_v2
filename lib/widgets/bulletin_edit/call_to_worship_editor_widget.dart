@@ -17,6 +17,15 @@ class CallToWorshipEditorWidget extends StatefulWidget {
 }
 
 class _CallToWorshipEditorStateWidget extends State<CallToWorshipEditorWidget> {
+  @override
+  void didUpdateWidget(covariant CallToWorshipEditorWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Only update the controller if the value changed from outside and is different from the current text
+    if (widget.initialValue != oldWidget.initialValue &&
+        widget.initialValue != _textController.text) {
+      _textController.text = widget.initialValue;
+    }
+  }
   late TextEditingController _textController;
   List<List<String>> _tableData = [
     ['Pastor:', 'Welcome to worship this morning'],
@@ -63,14 +72,16 @@ class _CallToWorshipEditorStateWidget extends State<CallToWorshipEditorWidget> {
             Switch(
               value: _useTableFormat,
               onChanged: (bool value) {
-                setState(() {
-                  _useTableFormat = value;
-                  if (value) {
-                    _convertTextToTable();
-                  } else {
-                    _convertTableToText();
-                  }
-                });
+                if (_useTableFormat != value) {
+                  setState(() {
+                    _useTableFormat = value;
+                    if (value) {
+                      _convertTextToTable();
+                    } else {
+                      _convertTableToText();
+                    }
+                  });
+                }
               },
             ),
             const SizedBox(width: 8),
@@ -174,7 +185,7 @@ class _CallToWorshipEditorStateWidget extends State<CallToWorshipEditorWidget> {
               ),
           ],
         ),
-        _buildTableTips(),
+        //_buildTableTips(),
       ],
     );
   }
@@ -513,7 +524,9 @@ class _CallToWorshipEditorStateWidget extends State<CallToWorshipEditorWidget> {
 
   void _notifyChanges() {
     String currentValue = _useTableFormat ? _getTableAsText() : _textController.text;
-    widget.onChanged(currentValue);
+    if (currentValue != widget.initialValue) {
+      widget.onChanged(currentValue);
+    }
   }
 
   String get currentValue {

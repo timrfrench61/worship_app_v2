@@ -21,7 +21,7 @@ class OpeningEditWidget extends StatelessWidget {
   final TextEditingController prayerOfConfessionController;
   final TextEditingController assuranceOfPardonController;
   final String callToWorshipValue;
-  final ValueChanged<String?> onCallToWorshipChanged;
+  final ValueChanged<String> onCallToWorshipChanged;
 
   const OpeningEditWidget({
     super.key,
@@ -42,20 +42,22 @@ class OpeningEditWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Convert String? ids to PraiseSong? objects for the new PraiseMusicEditor, null-safe
+    // Convert String? titles to PraiseSong? objects for the new PraiseMusicEditor, null-safe
     final repo = PraiseSongRepository();
-    final allSongs = repo.getAllSongs();
     PraiseSong? song1;
     PraiseSong? song2;
     PraiseSong? song3;
     if (praiseSong1Value != null && praiseSong1Value!.isNotEmpty) {
-      song1 = allSongs.where((s) => s.id == praiseSong1Value).cast<PraiseSong?>().firstOrNull;
+      final matches = repo.findByTitle(praiseSong1Value!, exactMatch: true);
+      song1 = matches.isNotEmpty ? matches.first : null;
     }
     if (praiseSong2Value != null && praiseSong2Value!.isNotEmpty) {
-      song2 = allSongs.where((s) => s.id == praiseSong2Value).cast<PraiseSong?>().firstOrNull;
+      final matches = repo.findByTitle(praiseSong2Value!, exactMatch: true);
+      song2 = matches.isNotEmpty ? matches.first : null;
     }
     if (praiseSong3Value != null && praiseSong3Value!.isNotEmpty) {
-      song3 = allSongs.where((s) => s.id == praiseSong3Value).cast<PraiseSong?>().firstOrNull;
+      final matches = repo.findByTitle(praiseSong3Value!, exactMatch: true);
+      song3 = matches.isNotEmpty ? matches.first : null;
     }
 
     return SingleChildScrollView(
@@ -68,7 +70,7 @@ class OpeningEditWidget extends StatelessWidget {
           // Call to Worship
           CallToWorshipEditorWidget(
             initialValue: callToWorshipValue,
-            onChanged: onCallToWorshipChanged,
+            onChanged: (val) => onCallToWorshipChanged(val),
           ),
 
           const SizedBox(height: 24),
@@ -77,36 +79,54 @@ class OpeningEditWidget extends StatelessWidget {
             praiseSong1: song1,
             praiseSong2: song2,
             praiseSong3: song3,
-            onPraiseSong1Changed: (ps) => onPraiseSong1Changed?.call(ps?.id),
-            onPraiseSong2Changed: (ps) => onPraiseSong2Changed?.call(ps?.id),
-            onPraiseSong3Changed: (ps) => onPraiseSong3Changed?.call(ps?.id),
+            onPraiseSong1Changed: (ps) => onPraiseSong1Changed?.call(ps?.title),
+            onPraiseSong2Changed: (ps) => onPraiseSong2Changed?.call(ps?.title),
+            onPraiseSong3Changed: (ps) => onPraiseSong3Changed?.call(ps?.title),
           ),
           const SizedBox(height: 24),
 
-          // Invocation Prayer
-          const PrayerSection.invocation(),
+          // Invocation Prayer (editable)
+          TextFormField(
+            controller: invocationController,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              labelText: 'Invocation',
+              border: OutlineInputBorder(),
+              hintText: 'Enter invocation prayer...',
+              alignLabelWithHint: true,
+              contentPadding: EdgeInsets.all(16),
+            ),
+          ),
 
           const SizedBox(height: 32),
 
           HymnSelectorWidget(
             readOnly: false,
-            label: 'HYMN 1',
             hintText: 'Search for hymn 1...',
             onHymnSelected: (_) {},
           ),
           const SizedBox(height: 24),
 
-          // Scripture Reading 1
+          // Scripture Reading 1 (editable)
           ScriptureEditWidget(
-            title: 'SCRIPTURE READING 1',
-            labelText: 'Scripture Reading 1',
-            hintText:
-                'Enter the first scripture reading (e.g., Psalm 23:1-6)...',
+            title: 'SCRIPTURE',
+            hintText: 'Enter the first scripture reading (e.g., Psalm 23:1-6)...',
+            controller: scripture1Controller,
           ),
           const SizedBox(height: 24),
 
-          // Prayer of Confession with Silent Prayer
-          const PrayerSection.confession(),
+          // Prayer of Confession (editable)
+          TextFormField(
+            controller: prayerOfConfessionController,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              labelText: 'Prayer of Confession',
+              border: OutlineInputBorder(),
+              hintText: 'Enter prayer of confession...',
+              alignLabelWithHint: true,
+              contentPadding: EdgeInsets.all(16),
+            ),
+          ),
 
           // Add Silent Prayer heading manually since it's part of this flow
           const SizedBox(height: 16),

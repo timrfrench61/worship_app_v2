@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:worship_app_v2/bloc/bulletin_form_bloc.dart';
+import 'package:worship_app_v2/repositories/hymn_repository.dart';
 import 'package:worship_app_v2/utilities/formatting.dart';
 import 'package:worship_app_v2/widgets/bulletin/selectors/hymn_selector_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin_edit/scripture_edit_widget.dart';
 import 'package:worship_app_v2/widgets/bulletin_edit/sermon_edit_widget.dart';
 
-class HearingGodsWordEditWidget extends StatefulWidget {
+class HearingEditWidget extends StatelessWidget {
   final TextEditingController hymn2Controller;
   final TextEditingController scripture2Controller;
   final TextEditingController minuteForMissionController;
@@ -13,7 +16,7 @@ class HearingGodsWordEditWidget extends StatefulWidget {
   final TextEditingController sermonAuthorController;
   final TextEditingController hymn3Controller;
 
-  const HearingGodsWordEditWidget({
+  const HearingEditWidget({
     super.key,
     required this.hymn2Controller,
     required this.scripture2Controller,
@@ -25,18 +28,7 @@ class HearingGodsWordEditWidget extends StatefulWidget {
   });
 
   @override
-  State<HearingGodsWordEditWidget> createState() =>
-      _HearingGodsWordTabWidgetState();
-}
-
-class _HearingGodsWordTabWidgetState extends State<HearingGodsWordEditWidget>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
   Widget build(BuildContext context) {
-    super.build(context); // Required for AutomaticKeepAliveClientMixin
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -44,13 +36,7 @@ class _HearingGodsWordTabWidgetState extends State<HearingGodsWordEditWidget>
         children: [
           // Section description
           const SizedBox(height: 16),
-
-          HymnSelectorWidget(
-            readOnly: false,
-            label: 'HYMN 2',
-            hintText: 'Search hymnss...',
-            onHymnSelected: (_) {},
-          ),
+          BuiltHymnSelectorWidget(number:2, hymnControllerText: hymn2Controller.text),
           const SizedBox(height: 16),
           FM.BuildHeading2('PASSING OF THE PEACE'),
           const SizedBox(height: 16),
@@ -59,8 +45,7 @@ class _HearingGodsWordTabWidgetState extends State<HearingGodsWordEditWidget>
 
           // Scripture Reading 2
           ScriptureEditWidget(
-            title: 'SCRIPTURE READING 2',
-            labelText: '',
+            title: 'SCRIPTURE',
             hintText:
                 'Enter the second scripture reading (e.g., Matthew 5:1-12)...',
           ),
@@ -69,17 +54,8 @@ class _HearingGodsWordTabWidgetState extends State<HearingGodsWordEditWidget>
 
           // Sermon
           SermonEditWidget(),
-
           const SizedBox(height: 24),
-
-          // Hymn 3 (Offering/Commitment)
-          HymnSelectorWidget(
-            readOnly: false,
-            label: 'HYMN 3',
-            hintText: 'Search hymns...',
-            onHymnSelected: (_) {},
-          ),
-
+          BuiltHymnSelectorWidget(number:3, hymnControllerText: hymn3Controller.text),
           const SizedBox(height: 32),
         ],
       ),

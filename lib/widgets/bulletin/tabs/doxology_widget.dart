@@ -27,7 +27,7 @@ class DoxologyWidget extends StatelessWidget {
     return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (false) FM.BuildHeading2( title),           
+            if (false) FM.BuildHeading2(title),           
             if (description != null && description!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4.0, bottom: 8.0),
@@ -40,7 +40,7 @@ class DoxologyWidget extends StatelessWidget {
             if (isEmptyReadOnly) FM.BuildHeading2('DOXOLOGY (625)')
             else ...[
               HymnSelectorWidget(
-                label: 'DOXOLOGY',
+                type: HymnType.doxology,
                 selectedHymn: selectedHymn,
                 onHymnSelected: onHymnSelected ?? (_) {},
                 hintText: 'Search for doxology hymn...',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:worship_app_v2/widgets/app_scaffold.dart';
 import '../services/app_settings.dart';
 
 /// Example of how to use AppSettings in a widget
@@ -7,13 +8,14 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+    return AppScaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
       body: ListenableBuilder(
         listenable: AppSettings(),
         builder: (context, child) {
           final settings = AppSettings();
-          
           return ListView(
             children: [
               SwitchListTile(
@@ -22,11 +24,10 @@ class SettingsScreen extends StatelessWidget {
                 value: settings.autoOpenCurrentBulletin,
                 onChanged: (value) => settings.setAutoOpenCurrentBulletin(value),
               ),
-              
               ListTile(
                 title: const Text('Current Notification'),
-                subtitle: Text(settings.currentNotification.isEmpty 
-                    ? 'No notifications' 
+                subtitle: Text(settings.currentNotification.isEmpty
+                    ? 'No notifications'
                     : settings.currentNotification),
                 trailing: settings.currentNotification.isNotEmpty
                     ? IconButton(
@@ -35,18 +36,15 @@ class SettingsScreen extends StatelessWidget {
                       )
                     : null,
               ),
-              
               ListTile(
                 title: const Text('User Status'),
                 subtitle: Text('${settings.isLoggedIn ? "Logged in" : "Guest"} (${settings.userRole})'),
               ),
-              
               if (settings.currentUser != null)
                 ListTile(
                   title: const Text('User Email'),
                   subtitle: Text(settings.currentUser?.email ?? 'No email'),
                 ),
-              
               ListTile(
                 title: const Text('Reset Settings'),
                 leading: const Icon(Icons.restore),
@@ -63,6 +61,7 @@ class SettingsScreen extends StatelessWidget {
           );
         },
       ),
+      currentIndex: 3,
     );
   }
 }

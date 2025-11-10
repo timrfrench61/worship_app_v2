@@ -12,7 +12,7 @@ import 'package:worship_app_v2/repositories/hymn_repository.dart';
 class Application with ChangeNotifier {
   // Global repositories (read-only, loaded once)
   late final PraiseSongRepository praiseSongRepository;
-  late final HymnRepository hymnRepository;
+  static HymnRepository hymnRepository=HymnRepository();
   static Application? _instance;
   static AppState? _appState;
   static Application get instance => _instance ??= Application._internal();

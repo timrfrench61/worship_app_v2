@@ -6,35 +6,25 @@ import 'package:worship_app_v2/utilities/formatting.dart';
 class ScriptureEditWidget extends StatelessWidget {
   /// The title for this scripture section (e.g., "Scripture Reading 1")
   final String title;
-
-  /// The label text for the input field
-  final String labelText;
-
-  /// Hint text for the input field
   final String hintText;
-
-  /// Optional description for the section
   final String? description;
-
-  /// Maximum number of lines for the text field
   final int maxLines;
-
-  /// Whether this field is required
   final bool required;
+  final TextEditingController? controller;
 
   const ScriptureEditWidget({
     super.key,
     required this.title,
-    required this.labelText,
     required this.hintText,
     this.description,
     this.maxLines = 3,
     this.required = false,
+    this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController controller = TextEditingController();
+  final TextEditingController effectiveController = controller ?? TextEditingController();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,9 +39,8 @@ class ScriptureEditWidget extends StatelessWidget {
         ],
         const SizedBox(height: 8),
         TextFormField(
-          controller: controller,
+          controller: effectiveController,
           decoration: InputDecoration(
-            labelText: labelText,
             hintText: hintText,
           ),
           maxLines: maxLines,

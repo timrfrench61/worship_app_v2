@@ -17,7 +17,17 @@ class PraiseSongRowWidget extends StatelessWidget {
           child: PraiseSongSelector(
             label: label,
             selectedPraiseSong: selectedSong,
-            onPraiseSongSelected: (_) {},
+            onPraiseSongSelected: (praiseSong) {
+              debugPrint('GOT HERE Parent: Received selected song "${praiseSong?.title}"');
+        // if (!readOnly && praiseSong != null) {
+        //   final field = _getPraiseSongField(label);
+        //   if (field != null) {
+        //     context.read<BulletinFormBloc>().add(
+        //       UpdateBulletinField(field: field, value: praiseSong.title),
+        //     );
+        //   }
+        // }
+      },
             readOnly: true,
           ),
         ),

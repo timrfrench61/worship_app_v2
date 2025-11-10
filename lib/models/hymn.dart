@@ -10,7 +10,7 @@ class Hymn {
   });
 
   @override
-  String toString() => page != null ? '$number. $title (p. $page)' : '$number. $title';
+  String toString() => page != null ? '$number. $title (p. $page)' : ' $title ($number)';
   
   @override
   bool operator ==(Object other) =>

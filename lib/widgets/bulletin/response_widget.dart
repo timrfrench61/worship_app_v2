@@ -38,7 +38,7 @@ class ResponseWidget extends StatelessWidget {
         const SizedBox(height: 8),
         if (!isEmptyReadOnly)
           HymnSelectorWidget(
-            label: 'Response',
+            type: HymnType.response,
             selectedHymn: selectedHymn,
             onHymnSelected: onHymnSelected ?? (_) {},
             hintText: 'Search for response hymn...',

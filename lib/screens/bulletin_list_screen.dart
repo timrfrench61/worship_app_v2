@@ -2,15 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:worship_app_v2/models/bulletin_entry.dart';
 import 'package:worship_app_v2/bloc/bulletin_list_bloc.dart';
+import 'package:worship_app_v2/widgets/app_scaffold.dart';
 
-class BulletinListScreen extends StatelessWidget {
+class BulletinListScreen extends StatefulWidget {
   const BulletinListScreen({super.key});
 
   @override
+  State<BulletinListScreen> createState() => _BulletinListScreenState();
+}
+
+class _BulletinListScreenState extends State<BulletinListScreen> {
+  late final BulletinListBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = BulletinListBloc()..add(LoadBulletins());
+  }
+
+  @override
+  void dispose() {
+    _bloc.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => BulletinListBloc()..add(LoadBulletins()),
-      child: Scaffold(
+    return BlocProvider.value(
+      value: _bloc,
+      child: AppScaffold(
         appBar: AppBar(
           title: const Text('All Bulletins'),
         ),
@@ -60,6 +80,7 @@ class BulletinListScreen extends StatelessWidget {
           icon: const Icon(Icons.add),
           label: const Text('Add Entry'),
         ),
+        currentIndex: 1,
       ),
     );
   }

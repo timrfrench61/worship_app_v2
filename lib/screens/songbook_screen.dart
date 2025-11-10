@@ -1,3 +1,4 @@
+import 'package:worship_app_v2/widgets/app_scaffold.dart';
 import 'package:flutter/material.dart';
 // import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:worship_app_v2/models/chordpro_song.dart';
@@ -44,23 +45,16 @@ class _SongbookScreenState extends State<SongbookScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // return BlocBuilder<SongbookBloc, SongbookState>(
-    //   builder: (context, state) {
-    //     if (state.status == SongbookStatus.loading) {
-    //       return const Center(child: CircularProgressIndicator());
-    //     } else if (state.status == SongbookStatus.loaded) {
-  // Ensure repository is initialized before accessing songs
     final allChordProSongs = Application.instance.praiseSongRepository.getAllSongs();
-    // Get filter from arguments every build
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     final filterSongIds = args?['songIds'] as List<String>?;
     List<PraiseSong> filteredSongs;
     bool filteredMode = filterSongIds != null && filterSongIds.isNotEmpty;
     if (filteredMode) {
       filteredSongs = filterSongIds
-        .map((id) => Application.instance.praiseSongRepository.findSongById(id))
-        .whereType<PraiseSong>()
-        .toList();
+          .map((id) => Application.instance.praiseSongRepository.findSongById(id))
+          .whereType<PraiseSong>()
+          .toList();
     } else {
       filteredSongs = allChordProSongs;
     }
@@ -70,15 +64,15 @@ class _SongbookScreenState extends State<SongbookScreen> {
           song.artist.toLowerCase().contains(query);
     }).toList();
     // If filtered, preserve the order of songIds
-    if (filteredMode && filterSongIds != null) {
-      final idOrder = Map.fromEntries(filterSongIds.asMap().entries.map((e) => MapEntry(e.value, e.key)));
+    if (filteredMode) {
+  final idOrder = Map.fromEntries(filterSongIds.asMap().entries.map((e) => MapEntry(e.value, e.key)));
       filteredSongs.sort((a, b) => (idOrder[a.id] ?? 0).compareTo(idOrder[b.id] ?? 0));
     } else {
       filteredSongs.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
     }
     final showIndexPage = _filteredMode ? false : _showIndexPage;
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,6 +226,7 @@ class _SongbookScreenState extends State<SongbookScreen> {
                 );
               },
             ),
+      currentIndex: 2,
     );
   }
 

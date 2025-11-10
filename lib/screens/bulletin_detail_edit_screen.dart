@@ -5,9 +5,10 @@ import 'package:intl/intl.dart';
 import 'package:worship_app_v2/bloc/bulletin_form_bloc.dart';
 import 'package:worship_app_v2/models/bulletin_entry.dart';
 import 'package:worship_app_v2/widgets/bulletin_edit/church_contact_edit_widget.dart';
-import 'package:worship_app_v2/widgets/bulletin_edit/hearing_gods_word_edit_widget.dart';
-import 'package:worship_app_v2/widgets/bulletin_edit/opening_edit_widget.dart';
-import 'package:worship_app_v2/widgets/bulletin_edit/responding_to_gods_call_edit_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin_edit/tabs/hearing_edit_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin_edit/tabs/opening_edit_widget.dart';
+import 'package:worship_app_v2/widgets/bulletin_edit/tabs/responding_edit_widget.dart';
+import 'package:worship_app_v2/widgets/app_scaffold.dart';
 
 
 /// Named route screen for showing bulletin details.
@@ -60,7 +61,7 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
   bool _communionService = false;
 
   DateTime _selectedDate = DateTime.now();
-  String _callToWorshipValue = '';
+  String? _callToWorshipValue;
   String? _lastSyncedBulletinId;
 
   final List<String> _tabTitles = [
@@ -179,7 +180,7 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: BlocBuilder<BulletinFormBloc, BulletinFormState>(
           builder: (context, state) {
@@ -236,7 +237,9 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
             _assuranceOfPardonController.text = state.bulletin.assuranceOfPardon;
             _benedictionController.text = state.bulletin.benediction;
             _callToWorshipController.text = state.bulletin.callToWorship;
-            _callToWorshipValue = state.bulletin.callToWorship;
+            if (_callToWorshipValue != state.bulletin.callToWorship) {
+              _callToWorshipValue = state.bulletin.callToWorship;
+            }
             _communionService = state.bulletin.communionService;
             _dedicationOfGiftsController.text = state.bulletin.dedicationOfGifts;
             _doxologyController.text = state.bulletin.doxology;
@@ -255,7 +258,9 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
             _sermonPresenterController.text = state.bulletin.sermonPresenter;
             _scripture1Controller.text = state.bulletin.scripture1;
             _scripture2Controller.text = state.bulletin.scripture2;
-            _titleController.text = state.bulletin.title;
+            if (_titleController.text != state.bulletin.title) {
+              _titleController.text = state.bulletin.title;
+            }
             _theLordsPrayerController.text = state.bulletin.theLordsPrayer;
 
 
@@ -323,7 +328,7 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
                       children: [
                         _buildOpeningEditWidget(state),
 
-                        HearingGodsWordEditWidget(
+                        HearingEditWidget(
                           hymn2Controller: _hymn2Controller,
                           minuteForMissionController: _minuteForMissionController,
                           scripture2Controller: _scripture2Controller,
@@ -332,7 +337,7 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
                           sermonAuthorController: _sermonAuthorController,
                           hymn3Controller: _hymn3Controller,
                         ),
-                        RespondingToGodsCallEditWidget(
+                        RespondingEditWidget(
                           prayerOfThePeopleController: _prayerOfThePeopleController,
                           theLordsPrayerController: _theLordsPrayerController,
                           doxologyController: _doxologyController,
@@ -356,6 +361,7 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
           return const Center(child: Text('Loading...'));
         },
       ),
+      currentIndex: 1,
     );
   }
 
@@ -379,11 +385,15 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
       archived = current.archived;
       id = current.id;
     }
+    // Ensure _selectedDate is a Dart DateTime (not a JS interop object)
+    DateTime safeDate = _selectedDate is DateTime
+        ? _selectedDate
+        : DateTime.parse(_selectedDate.toString());
     final entry = BulletinEntry(
       id: id,
       title: _titleController.text,
-      date: _selectedDate,
-      callToWorship: _callToWorshipController.text,
+      date: safeDate,
+      callToWorship: _callToWorshipValue ?? '',
       praiseSong1: praiseSong1,
       praiseSong2: praiseSong2,
       praiseSong3: praiseSong3,
@@ -564,27 +574,34 @@ class _BulletinDetailEditViewState extends State<BulletinDetailEditView>
   }
   
   OpeningEditWidget _buildOpeningEditWidget(BulletinFormLoaded state) {
-    return  OpeningEditWidget(
-    key: ValueKey(
-      '${state.bulletin.praiseSong1}|${state.bulletin.praiseSong2}|${state.bulletin.praiseSong3}'
-    ),
-    praiseSong1Value: state.bulletin.praiseSong1,
-    praiseSong2Value: state.bulletin.praiseSong2,
-    praiseSong3Value: state.bulletin.praiseSong3,
-    onPraiseSong1Changed: (val) => context.read<BulletinFormBloc>().add(
-      UpdateBulletinField(field: 'praiseSong1', value: val)),
-    onPraiseSong2Changed: (val) => context.read<BulletinFormBloc>().add(
-      UpdateBulletinField(field: 'praiseSong2', value: val)),
-    onPraiseSong3Changed: (val) => context.read<BulletinFormBloc>().add(
-      UpdateBulletinField(field: 'praiseSong3', value: val)),
-    invocationController: _invocationController,
-    hymn1Controller: _hymn1Controller,
-    scripture1Controller: _scripture1Controller,
-    prayerOfConfessionController: _prayerOfConfessionController,
-    assuranceOfPardonController: _assuranceOfPardonController,
-    callToWorshipValue: _callToWorshipValue,
-    onCallToWorshipChanged: (value) => setState(() => _callToWorshipValue = value ?? ''),
-  );
+    return OpeningEditWidget(
+      key: ValueKey(
+        '${state.bulletin.praiseSong1}|${state.bulletin.praiseSong2}|${state.bulletin.praiseSong3}'
+      ),
+      praiseSong1Value: state.bulletin.praiseSong1,
+      praiseSong2Value: state.bulletin.praiseSong2,
+      praiseSong3Value: state.bulletin.praiseSong3,
+      onPraiseSong1Changed: (val) => context.read<BulletinFormBloc>().add(
+        UpdateBulletinField(field: 'praiseSong1', value: val)),
+      onPraiseSong2Changed: (val) => context.read<BulletinFormBloc>().add(
+        UpdateBulletinField(field: 'praiseSong2', value: val)),
+      onPraiseSong3Changed: (val) => context.read<BulletinFormBloc>().add(
+        UpdateBulletinField(field: 'praiseSong3', value: val)),
+      invocationController: _invocationController,
+      hymn1Controller: _hymn1Controller,
+      scripture1Controller: _scripture1Controller,
+      prayerOfConfessionController: _prayerOfConfessionController,
+      assuranceOfPardonController: _assuranceOfPardonController,
+      callToWorshipValue: _callToWorshipValue ?? '',
+      onCallToWorshipChanged: (value) {
+        setState(() {
+          _callToWorshipValue = value;
+        });
+        context.read<BulletinFormBloc>().add(
+          UpdateBulletinField(field: 'callToWorship', value: value),
+        );
+      },
+    );
   }
 }
 
